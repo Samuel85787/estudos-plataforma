@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.bak
+smoke-test.cjs
+legacy-test-backup.json
+.DS_Store
+Thumbs.db
+.wrangler/
+wrangler.jsonc
+worker.js
