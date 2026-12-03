@@ -1,0 +1,14 @@
+{
+  "name": "Estudos — Plataforma pessoal",
+  "short_name": "Estudos",
+  "description": "Organize seus estudos para concursos públicos.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fb",
+  "theme_color": "#f5f8fb",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
