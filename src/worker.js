@@ -1,4 +1,4 @@
-﻿import { jwtVerify, createRemoteJWKSet } from "jose";
+import { jwtVerify, createRemoteJWKSet } from "jose";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store, private"}})}
@@ -17,30 +17,25 @@ async function getIdentity(request,env){
 function cleanText(value){
  return String(value||"").replace(/\u0000/g," ").replace(/[ \t]+/g," ").replace(/\r/g,"").replace(/\n{3,}/g,"\n\n").trim().slice(0,180000);
 }
+function normalizeSearch(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function extractFields(text,url){
- const lines=text.split("\n").map(x=>x.trim()).filter(Boolean);
- const joined=lines.join("\n");
- const first=lines.slice(0,100).join(" ");
- const municipality=(
-  joined.match(/(?:Prefeitura Municipal de|Munic[i├¡]pio de|Prefeitura de)\s+([A-Z├Ç-├Ü][^\n,;]{2,70})/i)?.[1]||
-  joined.match(/(?:C[a├ó]mara Municipal de)\s+([A-Z├Ç-├Ü][^\n,;]{2,70})/i)?.[1]||
-  ""
- ).replace(/\s+(?:torna p[u├║]blico|abre|faz saber).*$/i,"").trim();
- const boardNames=["Cebraspe","CESPE","Funda├º├úo Getulio Vargas","FGV","Funda├º├úo Carlos Chagas","FCC","Instituto AOCP","IBFC","Vunesp","Consulplan","IADES","Quadrix","IDECAN","Instituto Access","Fundatec","Legalle","Instituto Brasileiro de Forma├º├úo e Capacita├º├úo"];
- const board=boardNames.find(name=>new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i").test(first))||"";
- const roleMatch=joined.match(/(?:cargo|emprego p[u├║]blico|fun[c├º][a├ú]o)\s*(?:p[u├║]blico)?\s*(?:de|:|ÔÇô|-)?\s*([^\n.;]{3,100})/i);
- const title=lines.slice(0,12).find(x=>/(concurso p[u├║]blico|processo seletivo|edital n[┬║┬░.]?)/i.test(x))||"";
- const contentStart=joined.search(/(conte[u├║]do program[a├í]tico|programa das provas|conhecimentos gerais|conhecimentos espec[i├¡]ficos|provas objetivas)/i);
+ const lines=text.split("\n").map(x=>x.trim()).filter(Boolean), joined=lines.join("\n"), normalized=normalizeSearch(joined), first=normalizeSearch(lines.slice(0,140).join(" "));
+ const municipalityMatch=normalized.match(/(?:prefeitura municipal de|municipio de|prefeitura de|camara municipal de)\s+([^\n,;]{3,70})/i);
+ const municipality=municipalityMatch?municipalityMatch[1].replace(/\s+(?:torna publico|abre|faz saber).*$/i,"").trim():"";
+ const boardNames=["Cebraspe","CESPE","Fundacao Getulio Vargas","FGV","Fundacao Carlos Chagas","FCC","Instituto AOCP","IBFC","Vunesp","Consulplan","IADES","Quadrix","IDECAN","Instituto Access","Fundatec","Legalle","Instituto Brasileiro de Formacao e Capacitacao"];
+ const board=boardNames.find(name=>first.includes(normalizeSearch(name)))||"";
+ let role="";
+ const rolePatterns=[/\b\d{1,2}\s*[-–]\s*([a-z][a-z0-9 /()-]{3,90})\s*\((?:banescor|banestes)\)/i,/\bas\s*[-–]\s*([a-z][a-z ]{3,80})/i,/(?:cargo|emprego publico|funcao)\s*(?:publico)?\s*(?:de|:|-)?\s*([^\n.;]{3,100})/i];
+ for(const re of rolePatterns){const m=normalized.match(re);if(m){role=m[1].replace(/\s+/g," ").trim();break}}
+ const title=lines.slice(0,24).find(x=>/(concurso publico|processo seletivo|edital n[.ºo]?)/i.test(normalizeSearch(x)))||"";
  let content="";
- if(contentStart>=0){
-  const tail=joined.slice(contentStart);
-  const stop=tail.search(/\n\s*(?:[0-9]+\.?\s*)?(?:das inscri[c├º][o├Á]es|cronograma|dos requisitos|da remunera[c├º][a├ú]o|dos vencimentos|das provas discursivas|dos recursos|da classifica[c├º][a├ú]o|anexos?\s*(?:ii|iii|iv|v)\b)/i);
-  content=(stop>300?tail.slice(0,stop):tail).slice(0,60000);
- }
- const topicLines=(content||"").split("\n").map(x=>x.trim()).filter(x=>x.length>2&&x.length<240).slice(0,500);
- return {municipality,board,role:roleMatch?.[1]?.trim()||"",title,content,topicLines,sourceUrl:url,confidence:{municipality:!!municipality,board:!!board,role:!!roleMatch,content:!!content}};
-}
-function safeExternalUrl(raw){
+ const contentStart=normalized.search(/(conteudo programatico|programa das provas|conhecimentos gerais|conhecimentos especificos|provas objetivas)/i);
+ if(contentStart>=0){const tail=joined.slice(contentStart),tailNorm=normalized.slice(contentStart);const stop=tailNorm.search(/\n\s*(?:[0-9]+\.?\s*)?(?:das inscricoes|cronograma|dos requisitos|da remuneracao|dos vencimentos|das provas discursivas|dos recursos|da classificacao|anexos?\s*(?:ii|iii|iv|v)\b)/i);content=(stop>300?tail.slice(0,stop):tail).slice(0,60000)}
+ const cleanedLines=(content||"").split("\n").map(line=>line.replace(/https?:\/\/\S+|www\.\S+/gi," ").replace(/\b[A-Za-z0-9+/]{100,}={0,2}\b/g," ").trim()).filter(line=>line&&!/^(?:CNPJ\b|P\.?C\.?I\.?MARKPCI\b)/i.test(line)&&!/Casa Legislativa/i.test(line));
+ content=cleanedLines.join("\n").replace(/\s{2,}/g," ").trim();
+ const topicLines=cleanedLines.filter(x=>x.length>2&&x.length<240).slice(0,500);
+ return {municipality,board,role,title,content,topicLines,sourceUrl:url,confidence:{municipality:!!municipality,board:!!board,role:!!role,content:!!content}};
+}function safeExternalUrl(raw){
  let u;try{u=new URL(raw)}catch{return null}
  if(!["http:","https:"].includes(u.protocol)||u.username||u.password)return null;
  const host=u.hostname.toLowerCase();
