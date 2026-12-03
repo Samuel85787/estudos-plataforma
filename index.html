@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fb">
+  <meta name="description" content="Plataforma pessoal para organizar estudos para concursos públicos.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Estudos — Plataforma pessoal</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#inicio" aria-label="Estudos, início">
+        <span class="brand-mark">E</span>
+        <span><strong>Estudos</strong><small>PLATAFORMA PESSOAL</small></span>
+      </a>
+      <nav class="side-nav" aria-label="Navegação principal">
+        <p class="nav-caption">PRINCIPAL</p>
+        <button class="nav-link active" data-view="inicio"><span class="nav-icon">⌂</span>Início</button>
+        <button class="nav-link" data-view="raio-x"><span class="nav-icon">◫</span>Raio-X</button>
+        <button class="nav-link" data-view="calendario"><span class="nav-icon">▦</span>Calendário</button>
+        <button class="nav-link" data-view="ano"><span class="nav-icon">▤</span>O ano</button>
+        <p class="nav-caption">ORGANIZAÇÃO</p>
+        <button class="nav-link" data-view="rotina"><span class="nav-icon">◷</span>Minha rotina</button>
+        <button class="nav-link" data-view="editais"><span class="nav-icon">▱</span>Editais</button>
+        <button class="nav-link" data-view="materias"><span class="nav-icon">▣</span>Matérias e assuntos</button>
+        <button class="nav-link" data-view="revisoes"><span class="nav-icon">↻</span>Revisões</button>
+        <button class="nav-link" data-view="erros"><span class="nav-icon">✎</span>Caderno de erros</button>
+        <button class="nav-link" data-view="anki"><span class="nav-icon">▧</span>Cards para Anki</button>
+        <button class="nav-link" data-view="comparativo"><span class="nav-icon">⇄</span>Comparativo entre editais</button>
+        <p class="nav-caption">SISTEMA</p>
+        <button class="nav-link" data-view="configuracoes"><span class="nav-icon">⚙</span>Configurações</button>
+      </nav>
+      <div class="sidebar-foot"><span class="local-dot"></span> Perfil protegido · sincronização em nuvem</div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb"><span>Estudos</span><span class="crumb-sep">/</span><strong id="pageName">Início</strong></div>
+        <div class="top-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <button class="icon-button" id="quickTheme" title="Alternar tema" aria-label="Alternar tema">◐</button>
+          <button class="avatar" data-view="configuracoes" title="Configurações">E</button>
+        </div>
+      </header>
+      <section class="content" id="content" tabindex="-1"></section>
+      <footer class="app-footer">ESTUDOS · PLATAFORMA PESSOAL <span>Perfis individuais · sincronização em nuvem</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegação móvel">
+    <button class="mobile-nav-link active" data-view="inicio"><span>⌂</span>Início</button>
+    <button class="mobile-nav-link" data-view="calendario"><span>▦</span>Agenda</button>
+    <button class="mobile-nav-link" data-view="rotina"><span>◷</span>Estudar</button>
+    <button class="mobile-nav-link" data-view="revisoes"><span>↻</span>Revisões</button>
+    <button class="mobile-nav-link" data-view="menu" id="mobileMore"><span>☰</span>Menu</button>
+  </nav>
+
+  <dialog class="modal" id="modal"><div class="modal-inner"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="icon-button" id="closeModal" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
