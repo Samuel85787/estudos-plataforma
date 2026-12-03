@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "estudos",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "estudos-usuarios",
+      "database_id": "PREENCHA_COM_O_ID_DO_SEU_BANCO_D1"
+    }
+  ],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://SEU_TIME.cloudflareaccess.com",
+    "ACCESS_AUD": "PREENCHA_COM_O_AUDIENCE_DA_APLICACAO",
+    "ALLOWED_EMAILS": "usuario1@exemplo.com,usuario2@exemplo.com",
+    "LEGACY_MIGRATION_EMAIL": "usuario1@exemplo.com"
+  }
+}
