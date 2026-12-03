@@ -84,7 +84,7 @@ A publicação exige que o projeto esteja configurado com os recursos Cloudflare
 - [Estudo de caso](docs/CASE_STUDY.md)
 - [Roteiro de demonstração em vídeo](docs/DEMO_SCRIPT.md)
 - [Textos para currículo e LinkedIn](docs/CV_LINKEDIN.md)
-- [Página de apresentação do portfólio](docs/portfolio/index.html)
+- [Página de apresentação do portfólio](docs/index.html)
 
 ## Sobre o desenvolvimento
 
